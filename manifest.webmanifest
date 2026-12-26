@@ -1,6 +1,6 @@
 {
-  "name": "us-1099-tax",
-  "short_name": "us-1099-tax",
+  "name": "1099 Tax Splitter",
+  "short_name": "1099 Tax",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

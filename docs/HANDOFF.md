@@ -1,41 +1,49 @@
 # us-1099-tax 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與地區標記
+- **分類**：(A) 類硬法規／硬格式地區限定 App
+- **地區代碼（ISO 3166-1 alpha-2）**：`US`（公開清單 `webApps` 收錄時須標記 `data-region="US"`）
+- **目前版本狀態**：`v001 · Beta`（僅提供 US 當地美式英文 `en` UI；公開清單 `tools/directory-names.json` 已填齊 18 語系簡短名稱並註明適用美國）
+- **裝置與使用情境**：全裝置工具（行動裝置單手直向優先＋桌機雙欄對照），核心操作為輸入預估年淨利與單筆收款金額，即時算出每筆應撥出稅金比例、Safe Harbor 100%/110% 季度目標與 IRS 1040-ES 截止日，免登入、免上傳、支援 `Ctrl+S` / `⌘S` 離線單檔。
+- **分享按鈕配置（R053）**：屬於帶參數試算工具，主頁放置唯一強調色「Copy tax plan」按鈕（行動端支援 `navigator.share`、桌機自動降級複製摘要），「？」說明頁頂端放置「Copy link with current numbers」複製 `#net=...` 參數連結。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 預覽編號與檔案分工
+- `version.js`：`const RELEASE = 'v001';`（頁首顯示 `v001 · Beta by TaiOne`）
+- `tax.js`：純計算模組（2026 IRS 15.3% SE 稅 / 92.35% 稅基 / $184,500 社安上限 / 2026 聯邦標準扣除與級距 / Safe Harbor 90% vs 100%/110% / Form 1040-ES 四季截止日）
+- `app.js`：狀態管理、防禦性 `localStorage`（`schemaVersion: 1`）、4.2 秒可點擊 Undo 重設（Top Layer `popover="manual"`）、Hash 參數還原、複製與全域錯誤逃生出口
+- `offline.html`：由 `node tools/prepare-preview.mjs` 建置之可攜離線單檔（含 `tax.js`、`app.js`、`locales.js`、`version.js` 與完整 MIT License）
 
-## 預覽編號
+## 本機預覽、測試與發布指令
+```powershell
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node ..\webapp-kit\tools\stability-lint.mjs us-1099-tax --strict
+node ..\webapp-kit\tools\stability-smoke.mjs us-1099-tax
+node tools/preview.mjs
+```
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 已測項目與結果（2026-12-26）
+- `node --test tools/verify.mjs`：20/20 PASS（含 `tax.js` 15.3% SE 稅、92.35% 稅基、$184,500 社安稅上限、Safe Harbor 100%/110% 與 IRS 季度死線精算、單檔離線一致性、SW 快取隔離、GoatCounter 隱私隔離、18 語系 `tools/directory-names.json` 驗證）。
+- `node ..\webapp-kit\tools\stability-lint.mjs us-1099-tax --strict`：PASS（0 error(s), 0 warn(s)）。
+- `node ..\webapp-kit\tools\stability-smoke.mjs us-1099-tax`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
+- Headless Edge CDP E2E（桌面 `1280×800`＋手機 `390×844`）：21/21 可見互動控件 `elementFromPoint` Hit-Test 通過、零裁切、手機按鈕 ≥ 44px、`localStorage` 重載還原、Reset 4.2s Undo、`dialog` + Top Layer `popover="manual"` Toast、`file://offline.html` 互動均通過。
 
-## 歷史版本
+## 共用測試清單與公開目錄狀態
+- **Local 清單（`catalog.local`）**：已執行 `node tools/catalog.mjs --add us-1099-tax "1099 Tax Splitter"` 登記完成。
+- **GitHub 公開目錄（`webApps`）**：尚未建倉推送（受限於 `gh-throttle.mjs` 冷卻中），待下方一鍵補推完成後會自動排入 `directory_queue`，收錄時須帶 `data-region="US"`。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /us-1099-tax/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 us-1099-tax 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## GitHub 儲存庫、Pages 與一鍵補推指令
+- 目標儲存庫：`peterkuo/us-1099-tax`（public, `main` root GitHub Pages）
+- 目標網址：`https://peterkuo.github.io/us-1099-tax/`
+- **冷卻狀態（2026-12-26）**：`gh-throttle.mjs status` 回報 `createRepository` 處於全域冷卻中，原因為 `GitHub createRepository secondary rate limit`（由 `jp-noshi-guide-dev` 記錄），解鎖時間為 **`2026-12-26T05:41:21.142Z`（台北時間 13:41:21）**。本次保留乾淨本機 `main` commit，未重試建倉。
+- **冷卻解除後一鍵補推指令**（在 `C:\projects\webApp` 執行）：
+```powershell
+cd C:\projects\webApp
+$t = node .\webapp-kit\tools\gh-throttle.mjs acquire --wait 90 --owner us-1099-tax-dev | ConvertFrom-Json
+if (-not $t.acquired) { throw "Throttle still cooling down until $($t.cooldownUntil)" }
+gh repo create peterkuo/us-1099-tax --public --description "US 1099 Quarterly Estimated Tax Calculator (IRS 1040-ES & 15.3% SE tax, 100% offline)" --homepage "https://peterkuo.github.io/us-1099-tax/" --source .\us-1099-tax --remote origin --push
+gh api -X POST repos/peterkuo/us-1099-tax/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"
+node .\webapp-kit\tools\publish-app.mjs us-1099-tax --publish --queue
+```
+> 注：若 `gh repo create` 後尚未將 `Beta` 與 `data-region="US"` 寫入 `webApps`，請通知 `webApps` 公關窗口在 `flush` 時補上 `data-region="US"` 與低調 `Beta` 標籤。

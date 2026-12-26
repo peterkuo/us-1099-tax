@@ -1,42 +1,37 @@
-# us-1099-tax
+# 1099 Tax Splitter
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+US 1099 Quarterly Estimated Tax Calculator for independent contractors, freelancers, and sole proprietors on iPhone, iPad, Android, and desktop browsers.
 
-## Page views
+- **Official site:** https://peterkuo.github.io/us-1099-tax/
+- **Public directory:** https://peterkuo.github.io/webApps/
+- **Region scope:** United States (`US`, `en-US` interface)
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/us-1099-tax/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## What it calculates
 
-## Updates and offline use
+- **15.3% Self-Employment Tax** on **92.35%** of net 1099 profit (`12.4%` Social Security up to the 2026 `$184,500` wage base + `2.9%` Medicare + `0.9%` Additional Medicare over `$200,000` Single/HoH or `$250,000` Married Joint).
+- **2026 Federal Income Tax** using the 50% deductible SE tax adjustment, 2026 Standard Deduction (`$16,100` Single / `$32,200` Married Joint / `$24,150` Head of Household), optional 20% Sec. 199A QBI deduction, and 2026 IRS progressive tax brackets, plus optional state tax %.
+- **Exact Set-Aside % & Per-Payment Split:** Shows the percentage to reserve from every 1099 payment and splits any invoice amount into tax reserve vs. spendable net.
+- **IRS Safe Harbor & 1040-ES Schedule:** Compares 90% of current-year estimated tax against 100% (or 110% if prior-year AGI > $150,000) of prior-year total tax, with exact 2026 IRS quarterly due dates (Apr 15, Jun 15, Sep 15, Jan 15).
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+> **Disclaimer:** Local estimate only for reference — not formal legal or tax advice.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
+## Privacy & offline use
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+All calculations and saved inputs (`localStorage`) stay 100% on your device. No signup, no server upload, and no URL tracking of your numbers.
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/us-1099-tax/` with a fixed title and random cache buster, excluding URL parameters, fragments, and user inputs. Local previews, offline launches, and downloaded files skip counting.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+Browser tabs check for updates each time you open or reload the page. Installed home-screen apps update only when you select **? → Check for updates and install**. Press `Ctrl+S`, `⌘S`, or **? → Download offline HTML** to save a fixed standalone offline copy.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. Run from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
 
 ## Author and license
 

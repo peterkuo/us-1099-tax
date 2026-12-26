@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="us-1099-tax — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="US 1099 Quarterly Estimated Tax Calculator — 15.3% self-employment tax (92.35% base), Safe Harbor 100%/110% targets, per-payment set-aside %, and IRS 1040-ES deadlines. 100% local, zero signup.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="us-1099-tax">
-  <meta property="og:description" content="us-1099-tax — a simple offline counter for phones, tablets and desktops.">
-  <title>us-1099-tax</title>
+  <meta property="og:title" content="1099 Tax Splitter — US Quarterly Estimated Tax Calc">
+  <meta property="og:description" content="Calculate your exact 1099 set-aside %, 15.3% SE tax (92.35% base), Safe Harbor 100%/110% targets, and IRS Apr/Jun/Sep/Jan deadlines offline.">
+  <title>1099 Tax Splitter</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./tax.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -26,23 +27,238 @@
 <body>
   <main>
     <header>
-      <strong dir="ltr">us-1099-tax</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="title-group">
+        <strong data-text="appTitle">1099 Tax Splitter</strong>
+        <span class="region-tag" data-text="regionBadge">US · IRS 2026</span>
+      </div>
+      <small class="meta" dir="ltr"><span id="version">v001</span> · Beta <span class="byline">by TaiOne</span></small>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText">Something went wrong updating calculations.</span>
+      <button id="recoverReset" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="hero-card" aria-label="Set-aside summary">
+      <div class="hero-metrics">
+        <div class="metric-block">
+          <span class="metric-label">Set aside per 1099 payment</span>
+          <output id="setAsidePct" class="hero-rate" for="annualNet filingStatus stateRate priorTax highAgi useQbi">24.5%</output>
+          <span id="rateSubnote" class="metric-sub">Full est. federal + SE + state</span>
+        </div>
+        <div class="metric-block split-block">
+          <span class="metric-label" id="paymentSplitLabel">From a $2,500 payment</span>
+          <div class="split-row">
+            <div>
+              <strong id="paymentTax" class="split-num tax-num">$613</strong>
+              <span class="split-caption">Move to tax bucket</span>
+            </div>
+            <div>
+              <strong id="paymentKeep" class="split-num">$1,887</strong>
+              <span class="split-caption">Keep to spend</span>
+            </div>
+          </div>
+        </div>
+        <div class="metric-block">
+          <span class="metric-label">Safe Harbor quarterly target</span>
+          <strong id="safeHarborQtr" class="qtr-num">$4,686 <small>/ qtr</small></strong>
+          <span id="nextDueSummary" class="metric-sub">Next due: Jan 15, 2027 (Q4)</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button id="copySummary" type="button" class="btn-primary" data-text="copySummary">Copy tax plan</button>
+        <button id="reset" type="button" class="btn-secondary" data-text="reset">Reset defaults</button>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <section class="inputs-card" aria-label="Income and filing inputs">
+      <div class="field-grid">
+        <div class="field">
+          <label for="annualNet">Annual net 1099 profit ($)</label>
+          <input id="annualNet" type="number" inputmode="decimal" min="0" max="100000000" step="500" value="85000">
+          <div class="presets" role="group" aria-label="Quick annual profit presets">
+            <button type="button" class="preset-btn" data-net="50000">$50k</button>
+            <button type="button" class="preset-btn" data-net="85000">$85k</button>
+            <button type="button" class="preset-btn" data-net="120000">$120k</button>
+            <button type="button" class="preset-btn" data-net="180000">$180k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="paymentAmount">This payment / invoice ($)</label>
+          <input id="paymentAmount" type="number" inputmode="decimal" min="0" max="100000000" step="50" value="2500">
+          <span class="field-hint">Instant check-by-check split calculator</span>
+        </div>
+
+        <div class="field">
+          <label id="filingLabel">Filing status (2026 IRS)</label>
+          <div class="segmented" role="group" aria-labelledby="filingLabel">
+            <button type="button" class="seg-btn" data-status="single" aria-pressed="true">Single</button>
+            <button type="button" class="seg-btn" data-status="mfj" aria-pressed="false">Married Joint</button>
+            <button type="button" class="seg-btn" data-status="hoh" aria-pressed="false">Head of House</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="stateRate">State income tax (%)</label>
+          <input id="stateRate" type="number" inputmode="decimal" min="0" max="20" step="0.25" value="0">
+          <div class="presets" role="group" aria-label="Quick state tax presets">
+            <button type="button" class="preset-btn" data-state="0">0%</button>
+            <button type="button" class="preset-btn" data-state="4">4%</button>
+            <button type="button" class="preset-btn" data-state="6">6%</button>
+            <button type="button" class="preset-btn" data-state="9.3">9.3%</button>
+          </div>
+        </div>
+      </div>
+
+      <details id="safeHarborOptions" class="advanced-panel">
+        <summary>Prior-year Safe Harbor (100% / 110%) &amp; QBI options</summary>
+        <div class="advanced-grid">
+          <div class="field">
+            <label for="priorTax">Prior-year total tax (Line 24 of Form 1040, $)</label>
+            <input id="priorTax" type="number" inputmode="decimal" min="0" max="100000000" step="100" placeholder="Optional — e.g. 14000">
+            <span class="field-hint">Leave blank to use 90% of current-year estimate</span>
+          </div>
+          <div class="toggles">
+            <label class="toggle-row" for="highAgi">
+              <input id="highAgi" type="checkbox">
+              <span>Prior-year AGI &gt; $150,000 (use 110% Safe Harbor rule instead of 100%)</span>
+            </label>
+            <label class="toggle-row" for="useQbi">
+              <input id="useQbi" type="checkbox" checked>
+              <span>Include 20% QBI deduction (Sec. 199A pass-through)</span>
+            </label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="details-grid">
+      <section class="panel-card" aria-label="Annual tax breakdown">
+        <h2>Annual Tax Breakdown</h2>
+        <dl class="breakdown">
+          <div class="row">
+            <dt>SE taxable base (92.35%)</dt>
+            <dd id="valSeBase">$78,498</dd>
+          </div>
+          <div class="row">
+            <dt>Social Security (12.4% up to $184,500)</dt>
+            <dd id="valSsTax">$9,734</dd>
+          </div>
+          <div class="row">
+            <dt>Medicare (2.9% + 0.9% over threshold)</dt>
+            <dd id="valMedTax">$2,276</dd>
+          </div>
+          <div class="row subtle">
+            <dt>Deductible 50% SE tax</dt>
+            <dd id="valSeDeduct">−$6,005</dd>
+          </div>
+          <div class="row subtle">
+            <dt id="labelStdDed">2026 Standard deduction</dt>
+            <dd id="valStdDed">−$16,100</dd>
+          </div>
+          <div class="row subtle" id="rowQbi">
+            <dt>Est. 20% QBI deduction</dt>
+            <dd id="valQbiDed">−$12,579</dd>
+          </div>
+          <div class="row">
+            <dt>Est. federal income tax</dt>
+            <dd id="valFedTax">$5,541</dd>
+          </div>
+          <div class="row" id="rowState">
+            <dt id="labelStateTax">Est. state tax (0%)</dt>
+            <dd id="valStateTax">$0</dd>
+          </div>
+          <div class="row total">
+            <dt>Total annual estimated tax</dt>
+            <dd id="valTotalTax">$17,551</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel-card" aria-label="Safe Harbor and IRS deadlines">
+        <h2>IRS Safe Harbor &amp; 1040-ES Schedule</h2>
+        <div id="safeHarborBox" class="harbor-box">
+          <div class="harbor-row">
+            <span>90% current-year rule</span>
+            <strong id="valCurrent90">$15,796 / yr</strong>
+          </div>
+          <div class="harbor-row" id="rowPriorHarbor">
+            <span id="labelPriorHarbor">Prior-year Safe Harbor (100%)</span>
+            <strong id="valPriorHarbor">Not entered</strong>
+          </div>
+          <div class="harbor-verdict" id="harborVerdict">
+            Safe Harbor minimum: $4,686 / quarter (100% of prior year or 90% current year, whichever is smaller).
+          </div>
+        </div>
+
+        <ul class="schedule-list" id="scheduleList">
+          <li class="schedule-item" data-q="Q1">
+            <div class="sched-meta">
+              <strong>Q1 · Apr 15, 2026</strong>
+              <span>Jan 1 – Mar 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q1">$4,388</strong>
+              <span data-q-badge="Q1" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q2">
+            <div class="sched-meta">
+              <strong>Q2 · Jun 15, 2026</strong>
+              <span>Apr 1 – May 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q2">$4,388</strong>
+              <span data-q-badge="Q2" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q3">
+            <div class="sched-meta">
+              <strong>Q3 · Sep 15, 2026</strong>
+              <span>Jun 1 – Aug 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q3">$4,388</strong>
+              <span data-q-badge="Q3" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q4">
+            <div class="sched-meta">
+              <strong>Q4 · Jan 15, 2027</strong>
+              <span>Sep 1 – Dec 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q4">$4,388</strong>
+              <span data-q-badge="Q4" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="disclaimer" data-text="disclaimer">
+      Local estimate only for reference — not formal legal or tax advice. Uses 2026 IRS Form 1040-ES &amp; Schedule SE constants (15.3% SE tax on 92.35% net earnings, $184,500 Social Security cap, 2026 standard deductions &amp; brackets).
+    </p>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <div class="help-share">
+      <button id="shareLink" type="button" data-text="shareSettings">Copy link with current numbers</button>
+    </div>
+
+    <h3>How it calculates</h3>
+    <p><strong>Self-Employment (SE) Tax:</strong> Applies <strong>15.3%</strong> (12.4% Social Security up to the 2026 wage base of $184,500, plus 2.9% Medicare on all earnings and 0.9% Additional Medicare above $200k Single / $250k Joint) to <strong>92.35%</strong> of net 1099 profit.</p>
+    <p><strong>Federal Income Tax:</strong> Deducts 50% of base SE tax, the <strong>2026 Standard Deduction</strong> ($16,100 Single, $32,200 Married Joint, $24,150 Head of Household), and optional 20% Sec. 199A QBI deduction before applying 2026 progressive brackets.</p>
+    <p><strong>Safe Harbor Rule:</strong> To avoid IRS underpayment penalties, pay at least the smaller of <strong>90% of current-year tax</strong> or <strong>100% of prior-year tax</strong> (<strong>110%</strong> if prior-year AGI exceeded $150,000).</p>
+    <p class="help-disclaimer" data-text="disclaimer"></p>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -72,6 +288,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
 </body>
 </html>
