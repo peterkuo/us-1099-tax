@@ -47,3 +47,11 @@ gh api -X POST repos/peterkuo/us-1099-tax/pages -f build_type=legacy -f "source[
 node .\webapp-kit\tools\publish-app.mjs us-1099-tax --publish --queue
 ```
 > 注：若 `gh repo create` 後尚未將 `Beta` 與 `data-region="US"` 寫入 `webApps`，請通知 `webApps` 公關窗口在 `flush` 時補上 `data-region="US"` 與低調 `Beta` 標籤。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T08:53:45.563Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/us-1099-tax（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/us-1099-tax/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs us-1099-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
