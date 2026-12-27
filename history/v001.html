@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="US 1099 Quarterly Estimated Tax Calculator — 15.3% self-employment tax (92.35% base), Safe Harbor 100%/110% targets, per-payment set-aside %, and IRS 1040-ES deadlines. 100% local, zero signup.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="1099 Tax Splitter — US Quarterly Estimated Tax Calc">
+  <meta property="og:description" content="Calculate your exact 1099 set-aside %, 15.3% SE tax (92.35% base), Safe Harbor 100%/110% targets, and IRS Apr/Jun/Sep/Jan deadlines offline.">
+  <title>1099 Tax Splitter</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #ece9de;
+  --ink: #243028;
+  --ink-soft: #525f56;
+  --accent: #2f5241;
+  --accent-soft: #e3ece6;
+  --line: #d8d5c9;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(16px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+main {
+  width: min(100%, 56rem);
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto;
+  align-content: start;
+  gap: 14px;
+}
+header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.title-group strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.region-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.meta {
+  margin-inline-end: auto;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  user-select: text;
+}
+.byline { opacity: 0.85; }
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+button, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #fdf0ed;
+  border: 1px solid #d99b8e;
+  color: #6b2014;
+  font-size: 0.92rem;
+}
+.error-banner[hidden] { display: none; }
+.hero-card, .inputs-card, .panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.metric-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.metric-label {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.hero-rate {
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.metric-sub {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.split-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.split-row > div {
+  display: grid;
+  gap: 2px;
+}
+.split-num {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.tax-num { color: var(--accent); }
+.split-caption {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.qtr-num {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.qtr-num small {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  flex: 1 1 12rem;
+}
+.btn-secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-weight: 500;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  flex: 1 1 0;
+}
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--surface-muted);
+}
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 500;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 1px 2px #0001;
+}
+.advanced-panel {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.advanced-panel summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 10px;
+}
+.toggles {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.panel-card h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.breakdown {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.breakdown .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #efede4;
+  font-size: 0.88rem;
+}
+.breakdown .row.subtle { color: var(--ink-soft); }
+.breakdown .row.total {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.breakdown dt { margin: 0; }
+.breakdown dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.harbor-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+}
+.harbor-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.harbor-row strong { font-variant-numeric: tabular-nums; }
+.harbor-verdict {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.schedule-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.schedule-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.schedule-item.is-next {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.schedule-item.is-past { opacity: 0.68; }
+.sched-meta, .sched-amt {
+  display: grid;
+  gap: 2px;
+}
+.sched-meta strong { font-size: 0.88rem; }
+.sched-meta span { font-size: 0.78rem; color: var(--ink-soft); }
+.sched-amt { text-align: right; }
+.sched-amt strong {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+.due-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.due-badge[hidden] { display: none; }
+.disclaimer {
+  margin: 2px 0 6px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .hero-metrics, .field-grid, .advanced-grid, .details-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-actions {
+    flex-direction: row;
+  }
+}
+
+/* Dialog & standard webapp-kit sections */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+h2 { margin: 0; }
+h3 { margin-bottom: 0.25rem; }
+p { margin-top: 0.25rem; }
+.help-share { margin: 12px 0; }
+.help-share button { width: 100%; }
+.help-disclaimer {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+#offline { display: flex; margin-top: 1rem; text-align: center; }
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line, #d3d3c9);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line, #d3d3c9);
+  flex-wrap: wrap;
+}
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--soft, inherit);
+}
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--line, #e5e5dc);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#toastUndo {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+#toastUndo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-group">
+        <strong data-text="appTitle">1099 Tax Splitter</strong>
+        <span class="region-tag" data-text="regionBadge">US · IRS 2026</span>
+      </div>
+      <small class="meta" dir="ltr"><span id="version">v001</span> · Beta <span class="byline">by TaiOne</span></small>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText">Something went wrong updating calculations.</span>
+      <button id="recoverReset" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="hero-card" aria-label="Set-aside summary">
+      <div class="hero-metrics">
+        <div class="metric-block">
+          <span class="metric-label">Set aside per 1099 payment</span>
+          <output id="setAsidePct" class="hero-rate" for="annualNet filingStatus stateRate priorTax highAgi useQbi">24.5%</output>
+          <span id="rateSubnote" class="metric-sub">Full est. federal + SE + state</span>
+        </div>
+        <div class="metric-block split-block">
+          <span class="metric-label" id="paymentSplitLabel">From a $2,500 payment</span>
+          <div class="split-row">
+            <div>
+              <strong id="paymentTax" class="split-num tax-num">$613</strong>
+              <span class="split-caption">Move to tax bucket</span>
+            </div>
+            <div>
+              <strong id="paymentKeep" class="split-num">$1,887</strong>
+              <span class="split-caption">Keep to spend</span>
+            </div>
+          </div>
+        </div>
+        <div class="metric-block">
+          <span class="metric-label">Safe Harbor quarterly target</span>
+          <strong id="safeHarborQtr" class="qtr-num">$4,686 <small>/ qtr</small></strong>
+          <span id="nextDueSummary" class="metric-sub">Next due: Jan 15, 2027 (Q4)</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button id="copySummary" type="button" class="btn-primary" data-text="copySummary">Copy tax plan</button>
+        <button id="reset" type="button" class="btn-secondary" data-text="reset">Reset defaults</button>
+      </div>
+    </section>
+
+    <section class="inputs-card" aria-label="Income and filing inputs">
+      <div class="field-grid">
+        <div class="field">
+          <label for="annualNet">Annual net 1099 profit ($)</label>
+          <input id="annualNet" type="number" inputmode="decimal" min="0" max="100000000" step="500" value="85000">
+          <div class="presets" role="group" aria-label="Quick annual profit presets">
+            <button type="button" class="preset-btn" data-net="50000">$50k</button>
+            <button type="button" class="preset-btn" data-net="85000">$85k</button>
+            <button type="button" class="preset-btn" data-net="120000">$120k</button>
+            <button type="button" class="preset-btn" data-net="180000">$180k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="paymentAmount">This payment / invoice ($)</label>
+          <input id="paymentAmount" type="number" inputmode="decimal" min="0" max="100000000" step="50" value="2500">
+          <span class="field-hint">Instant check-by-check split calculator</span>
+        </div>
+
+        <div class="field">
+          <label id="filingLabel">Filing status (2026 IRS)</label>
+          <div class="segmented" role="group" aria-labelledby="filingLabel">
+            <button type="button" class="seg-btn" data-status="single" aria-pressed="true">Single</button>
+            <button type="button" class="seg-btn" data-status="mfj" aria-pressed="false">Married Joint</button>
+            <button type="button" class="seg-btn" data-status="hoh" aria-pressed="false">Head of House</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="stateRate">State income tax (%)</label>
+          <input id="stateRate" type="number" inputmode="decimal" min="0" max="20" step="0.25" value="0">
+          <div class="presets" role="group" aria-label="Quick state tax presets">
+            <button type="button" class="preset-btn" data-state="0">0%</button>
+            <button type="button" class="preset-btn" data-state="4">4%</button>
+            <button type="button" class="preset-btn" data-state="6">6%</button>
+            <button type="button" class="preset-btn" data-state="9.3">9.3%</button>
+          </div>
+        </div>
+      </div>
+
+      <details id="safeHarborOptions" class="advanced-panel">
+        <summary>Prior-year Safe Harbor (100% / 110%) &amp; QBI options</summary>
+        <div class="advanced-grid">
+          <div class="field">
+            <label for="priorTax">Prior-year total tax (Line 24 of Form 1040, $)</label>
+            <input id="priorTax" type="number" inputmode="decimal" min="0" max="100000000" step="100" placeholder="Optional — e.g. 14000">
+            <span class="field-hint">Leave blank to use 90% of current-year estimate</span>
+          </div>
+          <div class="toggles">
+            <label class="toggle-row" for="highAgi">
+              <input id="highAgi" type="checkbox">
+              <span>Prior-year AGI &gt; $150,000 (use 110% Safe Harbor rule instead of 100%)</span>
+            </label>
+            <label class="toggle-row" for="useQbi">
+              <input id="useQbi" type="checkbox" checked>
+              <span>Include 20% QBI deduction (Sec. 199A pass-through)</span>
+            </label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="details-grid">
+      <section class="panel-card" aria-label="Annual tax breakdown">
+        <h2>Annual Tax Breakdown</h2>
+        <dl class="breakdown">
+          <div class="row">
+            <dt>SE taxable base (92.35%)</dt>
+            <dd id="valSeBase">$78,498</dd>
+          </div>
+          <div class="row">
+            <dt>Social Security (12.4% up to $184,500)</dt>
+            <dd id="valSsTax">$9,734</dd>
+          </div>
+          <div class="row">
+            <dt>Medicare (2.9% + 0.9% over threshold)</dt>
+            <dd id="valMedTax">$2,276</dd>
+          </div>
+          <div class="row subtle">
+            <dt>Deductible 50% SE tax</dt>
+            <dd id="valSeDeduct">−$6,005</dd>
+          </div>
+          <div class="row subtle">
+            <dt id="labelStdDed">2026 Standard deduction</dt>
+            <dd id="valStdDed">−$16,100</dd>
+          </div>
+          <div class="row subtle" id="rowQbi">
+            <dt>Est. 20% QBI deduction</dt>
+            <dd id="valQbiDed">−$12,579</dd>
+          </div>
+          <div class="row">
+            <dt>Est. federal income tax</dt>
+            <dd id="valFedTax">$5,541</dd>
+          </div>
+          <div class="row" id="rowState">
+            <dt id="labelStateTax">Est. state tax (0%)</dt>
+            <dd id="valStateTax">$0</dd>
+          </div>
+          <div class="row total">
+            <dt>Total annual estimated tax</dt>
+            <dd id="valTotalTax">$17,551</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel-card" aria-label="Safe Harbor and IRS deadlines">
+        <h2>IRS Safe Harbor &amp; 1040-ES Schedule</h2>
+        <div id="safeHarborBox" class="harbor-box">
+          <div class="harbor-row">
+            <span>90% current-year rule</span>
+            <strong id="valCurrent90">$15,796 / yr</strong>
+          </div>
+          <div class="harbor-row" id="rowPriorHarbor">
+            <span id="labelPriorHarbor">Prior-year Safe Harbor (100%)</span>
+            <strong id="valPriorHarbor">Not entered</strong>
+          </div>
+          <div class="harbor-verdict" id="harborVerdict">
+            Safe Harbor minimum: $4,686 / quarter (100% of prior year or 90% current year, whichever is smaller).
+          </div>
+        </div>
+
+        <ul class="schedule-list" id="scheduleList">
+          <li class="schedule-item" data-q="Q1">
+            <div class="sched-meta">
+              <strong>Q1 · Apr 15, 2026</strong>
+              <span>Jan 1 – Mar 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q1">$4,388</strong>
+              <span data-q-badge="Q1" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q2">
+            <div class="sched-meta">
+              <strong>Q2 · Jun 15, 2026</strong>
+              <span>Apr 1 – May 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q2">$4,388</strong>
+              <span data-q-badge="Q2" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q3">
+            <div class="sched-meta">
+              <strong>Q3 · Sep 15, 2026</strong>
+              <span>Jun 1 – Aug 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q3">$4,388</strong>
+              <span data-q-badge="Q3" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+          <li class="schedule-item" data-q="Q4">
+            <div class="sched-meta">
+              <strong>Q4 · Jan 15, 2027</strong>
+              <span>Sep 1 – Dec 31, 2026</span>
+            </div>
+            <div class="sched-amt">
+              <strong data-q-amt="Q4">$4,388</strong>
+              <span data-q-badge="Q4" class="due-badge" hidden>Next due</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="disclaimer" data-text="disclaimer">
+      Local estimate only for reference — not formal legal or tax advice. Uses 2026 IRS Form 1040-ES &amp; Schedule SE constants (15.3% SE tax on 92.35% net earnings, $184,500 Social Security cap, 2026 standard deductions &amp; brackets).
+    </p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-share">
+      <button id="shareLink" type="button" data-text="shareSettings">Copy link with current numbers</button>
+    </div>
+
+    <h3>How it calculates</h3>
+    <p><strong>Self-Employment (SE) Tax:</strong> Applies <strong>15.3%</strong> (12.4% Social Security up to the 2026 wage base of $184,500, plus 2.9% Medicare on all earnings and 0.9% Additional Medicare above $200k Single / $250k Joint) to <strong>92.35%</strong> of net 1099 profit.</p>
+    <p><strong>Federal Income Tax:</strong> Deducts 50% of base SE tax, the <strong>2026 Standard Deduction</strong> ($16,100 Single, $32,200 Married Joint, $24,150 Head of Household), and optional 20% Sec. 199A QBI deduction before applying 2026 progressive brackets.</p>
+    <p><strong>Safe Harbor Rule:</strong> To avoid IRS underpayment penalties, pay at least the smaller of <strong>90% of current-year tax</strong> or <strong>100% of prior-year tax</strong> (<strong>110%</strong> if prior-year AGI exceeded $150,000).</p>
+    <p class="help-disclaimer" data-text="disclaimer"></p>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-1099-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Region-locked US tool (en-US interface).
+const messages = {
+  "en": {
+    "name": "English (US)",
+    "appTitle": "1099 Tax Splitter",
+    "regionBadge": "US · IRS 2026",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "reset": "Reset defaults",
+    "copySummary": "Copy tax plan",
+    "shareSettings": "Copy link with current numbers",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "disclaimer": "Local estimate only for reference — not formal legal or tax advice. Uses 2026 IRS Form 1040-ES & Schedule SE constants (15.3% SE tax on 92.35% net earnings, $184,500 Social Security cap, 2026 standard deductions & brackets)."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  return 'en';
+}
+
+function detectLanguage() {
+  return 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// US Tax Year 2026 IRS constants (Form 1040-ES, Schedule SE, Rev. Proc. / SSA 2026)
+const TAX_YEAR = 2026;
+const SE_TAXABLE_RATIO = 0.9235;
+const SE_MIN_EARNINGS = 400;
+const SS_RATE = 0.124;
+const MEDICARE_RATE = 0.029;
+const ADDL_MEDICARE_RATE = 0.009;
+const SS_WAGE_BASE_2026 = 184500;
+const SAFE_HARBOR_CURRENT_PCT = 0.90;
+const ESTIMATED_TAX_THRESHOLD = 1000;
+
+const FILING_CONFIG = {
+  single: {
+    label: 'Single',
+    standardDeduction: 16100,
+    addlMedicareThreshold: 200000,
+    brackets: [
+      [12400, 0.10],
+      [50400, 0.12],
+      [105700, 0.22],
+      [201775, 0.24],
+      [256225, 0.32],
+      [640600, 0.35],
+      [Infinity, 0.37]
+    ]
+  },
+  mfj: {
+    label: 'Married Joint',
+    standardDeduction: 32200,
+    addlMedicareThreshold: 250000,
+    brackets: [
+      [24800, 0.10],
+      [100800, 0.12],
+      [211400, 0.22],
+      [403550, 0.24],
+      [512450, 0.32],
+      [768700, 0.35],
+      [Infinity, 0.37]
+    ]
+  },
+  hoh: {
+    label: 'Head of Household',
+    standardDeduction: 24150,
+    addlMedicareThreshold: 200000,
+    brackets: [
+      [17700, 0.10],
+      [67450, 0.12],
+      [105700, 0.22],
+      [201750, 0.24],
+      [256200, 0.32],
+      [640600, 0.35],
+      [Infinity, 0.37]
+    ]
+  }
+};
+
+const IRS_DEADLINES_2026 = [
+  { id: 'Q1', period: 'Jan 1 – Mar 31, 2026', dueIso: '2026-04-15', dueShort: 'Apr 15, 2026' },
+  { id: 'Q2', period: 'Apr 1 – May 31, 2026', dueIso: '2026-06-15', dueShort: 'Jun 15, 2026' },
+  { id: 'Q3', period: 'Jun 1 – Aug 31, 2026', dueIso: '2026-09-15', dueShort: 'Sep 15, 2026' },
+  { id: 'Q4', period: 'Sep 1 – Dec 31, 2026', dueIso: '2027-01-15', dueShort: 'Jan 15, 2027' }
+];
+
+function clampNumber(value, min, max, fallback = 0) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function progressiveTax(taxableIncome, brackets) {
+  if (taxableIncome <= 0) return 0;
+  let tax = 0;
+  let prev = 0;
+  for (const [cap, rate] of brackets) {
+    if (taxableIncome <= prev) break;
+    const slice = Math.min(taxableIncome, cap) - prev;
+    tax += slice * rate;
+    prev = cap;
+  }
+  return tax;
+}
+
+function normalizeInput(raw = {}) {
+  const filingStatus = Object.hasOwn(FILING_CONFIG, raw.filingStatus) ? raw.filingStatus : 'single';
+  const annualNet = clampNumber(raw.annualNet ?? 85000, 0, 100000000, 0);
+  const paymentAmount = clampNumber(raw.paymentAmount ?? 2500, 0, 100000000, 0);
+  const stateRate = clampNumber(raw.stateRate ?? 0, 0, 20, 0);
+  const hasPriorTax = raw.priorTax !== null && raw.priorTax !== undefined && raw.priorTax !== '' &&
+    Number.isFinite(Number(raw.priorTax)) && Number(raw.priorTax) >= 0;
+  const priorTax = hasPriorTax ? clampNumber(raw.priorTax, 0, 100000000, 0) : null;
+  const highAgi = Boolean(raw.highAgi);
+  const useQbi = raw.useQbi === undefined ? true : Boolean(raw.useQbi);
+  return { annualNet, paymentAmount, filingStatus, stateRate, priorTax, highAgi, useQbi };
+}
+
+function calculateTaxPlan(rawInput = {}, todayIso = '') {
+  const input = normalizeInput(rawInput);
+  const cfg = FILING_CONFIG[input.filingStatus];
+
+  // 1. Self-Employment Tax (15.3% = 12.4% SS + 2.9% Medicare on 92.35% net earnings)
+  const seApplicable = input.annualNet >= SE_MIN_EARNINGS;
+  const seBase = seApplicable ? input.annualNet * SE_TAXABLE_RATIO : 0;
+  const ssTaxable = Math.min(seBase, SS_WAGE_BASE_2026);
+  const ssTax = ssTaxable * SS_RATE;
+  const medicareTax = seBase * MEDICARE_RATE;
+  const addlMedicareTaxable = Math.max(0, seBase - cfg.addlMedicareThreshold);
+  const addlMedicareTax = addlMedicareTaxable * ADDL_MEDICARE_RATE;
+  const seTax = ssTax + medicareTax + addlMedicareTax;
+  const deductibleSeTax = (ssTax + medicareTax) * 0.5;
+
+  // 2. Federal Income Tax (2026 Standard Deduction + optional 20% QBI + brackets)
+  const agi = Math.max(0, input.annualNet - deductibleSeTax);
+  const taxableBeforeQbi = Math.max(0, agi - cfg.standardDeduction);
+  const qbiDeduction = input.useQbi ? taxableBeforeQbi * 0.20 : 0;
+  const taxableIncome = Math.max(0, taxableBeforeQbi - qbiDeduction);
+  const federalIncomeTax = progressiveTax(taxableIncome, cfg.brackets);
+
+  // 3. State Income Tax
+  const stateTax = input.annualNet * (input.stateRate / 100);
+
+  // 4. Totals & Set-Aside Rate
+  const totalTax = seTax + federalIncomeTax + stateTax;
+  const effectiveSetAsidePct = input.annualNet > 0 ? (totalTax / input.annualNet) * 100 : 0;
+  const paymentTax = input.paymentAmount * (effectiveSetAsidePct / 100);
+  const paymentKeep = Math.max(0, input.paymentAmount - paymentTax);
+
+  // 5. Safe Harbor Targets (90% current year vs 100%/110% prior year)
+  const current90Annual = totalTax * SAFE_HARBOR_CURRENT_PCT;
+  const priorMultiplier = input.highAgi ? 1.10 : 1.00;
+  const priorSafeHarborAnnual = input.priorTax !== null ? input.priorTax * priorMultiplier : null;
+  const safeHarborAnnual = priorSafeHarborAnnual !== null
+    ? Math.min(current90Annual, priorSafeHarborAnnual)
+    : current90Annual;
+  const safeHarborSource = priorSafeHarborAnnual !== null && priorSafeHarborAnnual <= current90Annual
+    ? (input.highAgi ? 'prior110' : 'prior100')
+    : 'current90';
+  const safeHarborQuarterly = safeHarborAnnual / 4;
+  const fullQuarterly = totalTax / 4;
+  const safeHarborPct = input.annualNet > 0 ? (safeHarborAnnual / input.annualNet) * 100 : 0;
+  const belowThreshold = totalTax < ESTIMATED_TAX_THRESHOLD;
+
+  // 6. IRS Quarterly Deadlines
+  const refIso = /^\d{4}-\d{2}-\d{2}$/.test(todayIso)
+    ? todayIso
+    : new Date().toISOString().slice(0, 10);
+  let nextFound = false;
+  const schedule = IRS_DEADLINES_2026.map(item => {
+    const isPast = item.dueIso < refIso;
+    const isNext = !isPast && !nextFound;
+    if (isNext) nextFound = true;
+    return {
+      ...item,
+      isPast,
+      isNext,
+      fullAmount: fullQuarterly,
+      safeHarborAmount: safeHarborQuarterly
+    };
+  });
+  const nextDeadline = schedule.find(s => s.isNext) || schedule[schedule.length - 1];
+
+  return {
+    taxYear: TAX_YEAR,
+    input,
+    seApplicable,
+    seBase,
+    ssTax,
+    medicareTax,
+    addlMedicareTax,
+    seTax,
+    deductibleSeTax,
+    agi,
+    standardDeduction: cfg.standardDeduction,
+    qbiDeduction,
+    taxableIncome,
+    federalIncomeTax,
+    stateTax,
+    totalTax,
+    effectiveSetAsidePct,
+    paymentTax,
+    paymentKeep,
+    current90Annual,
+    priorMultiplier,
+    priorSafeHarborAnnual,
+    safeHarborAnnual,
+    safeHarborQuarterly,
+    safeHarborPct,
+    safeHarborSource,
+    fullQuarterly,
+    belowThreshold,
+    schedule,
+    nextDeadline
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEAR,
+    SE_TAXABLE_RATIO,
+    SS_WAGE_BASE_2026,
+    FILING_CONFIG,
+    IRS_DEADLINES_2026,
+    normalizeInput,
+    calculateTaxPlan
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_KEY = 'us-1099-tax.state';
+const SCHEMA_VERSION = 1;
+const DEFAULTS = Object.freeze({
+  annualNet: 85000,
+  paymentAmount: 2500,
+  filingStatus: 'single',
+  stateRate: 0,
+  priorTax: '',
+  highAgi: false,
+  useQbi: true
+});
+
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastMsg = el('toastMessage');
+const toastUndo = el('toastUndo');
+const errorBanner = el('errorBanner');
+const errorText = el('errorText');
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function showToast(message, options = {}) {
+  const { durationMs = 2000, onUndo = null } = options;
+  if (!toast || !toastMsg) return;
+  clearTimeout(toastTimer);
+  toastMsg.textContent = String(message ?? '');
+  if (typeof onUndo === 'function') {
+    undoSnapshot = onUndo;
+    toastUndo.hidden = false;
+    toast.classList.add('has-action');
+  } else {
+    undoSnapshot = null;
+    toastUndo.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  if (toastUndo) toastUndo.hidden = true;
+  undoSnapshot = null;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoSnapshot;
+    hideToast();
+    if (typeof fn === 'function') fn();
+  };
+}
+
+function showFatalError(msg) {
+  if (!errorBanner || !errorText) return;
+  errorText.textContent = msg || 'Calculation error. You can safely reset inputs below.';
+  errorBanner.hidden = false;
+}
+
+window.addEventListener('error', () => showFatalError('Unexpected error occurred. Reset inputs to recover.'));
+window.addEventListener('unhandledrejection', () => showFatalError('Unexpected background error. Reset inputs to recover.'));
+
+if (el('recoverReset')) {
+  el('recoverReset').onclick = () => {
+    try { localStorage.removeItem('archive:us-1099-tax:v001:' + STORAGE_KEY); } catch {}
+    if (errorBanner) errorBanner.hidden = true;
+    state = sanitizeState({ ...DEFAULTS });
+    syncInputsFromState();
+    render();
+    showToast('Reset to default values');
+  };
+}
+
+// Language & static labels (en-US)
+el('version').textContent = RELEASE;
+function applyStaticStrings() {
+  const t = messages.en;
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  for (const id of ['help', 'close']) {
+    if (el(id) && t[id]) el(id).setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'us-1099-tax', v: ver, lang: 'en' });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+applyStaticStrings();
+
+el('help').onclick = () => dialog.showModal();
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+function sanitizeState(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const annualNet = Number.isFinite(Number(s.annualNet)) && Number(s.annualNet) >= 0
+    ? Math.min(100000000, Number(s.annualNet)) : DEFAULTS.annualNet;
+  const paymentAmount = Number.isFinite(Number(s.paymentAmount)) && Number(s.paymentAmount) >= 0
+    ? Math.min(100000000, Number(s.paymentAmount)) : DEFAULTS.paymentAmount;
+  const filingStatus = ['single', 'mfj', 'hoh'].includes(s.filingStatus) ? s.filingStatus : DEFAULTS.filingStatus;
+  const stateRate = Number.isFinite(Number(s.stateRate)) && Number(s.stateRate) >= 0
+    ? Math.min(20, Number(s.stateRate)) : DEFAULTS.stateRate;
+  const priorRaw = s.priorTax === '' || s.priorTax === null || s.priorTax === undefined ? '' : Number(s.priorTax);
+  const priorTax = priorRaw !== '' && Number.isFinite(priorRaw) && priorRaw >= 0
+    ? String(Math.min(100000000, priorRaw)) : '';
+  const highAgi = Boolean(s.highAgi);
+  const useQbi = s.useQbi === undefined ? DEFAULTS.useQbi : Boolean(s.useQbi);
+  return { annualNet, paymentAmount, filingStatus, stateRate, priorTax, highAgi, useQbi };
+}
+
+function loadHashState() {
+  if (!location.hash || location.hash.length < 2) return null;
+  try {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has('net') && !params.has('status') && !params.has('pay')) return null;
+    const raw = { ...DEFAULTS };
+    if (params.has('net')) raw.annualNet = Number(params.get('net'));
+    if (params.has('pay')) raw.paymentAmount = Number(params.get('pay'));
+    if (params.has('status')) raw.filingStatus = params.get('status');
+    if (params.has('state')) raw.stateRate = Number(params.get('state'));
+    if (params.has('prior')) raw.priorTax = params.get('prior');
+    if (params.has('highAgi')) raw.highAgi = params.get('highAgi') === '1';
+    if (params.has('qbi')) raw.useQbi = params.get('qbi') !== '0';
+    return sanitizeState(raw);
+  } catch {
+    return null;
+  }
+}
+
+function loadSavedState() {
+  const fromHash = loadHashState();
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem('archive:us-1099-tax:v001:' + STORAGE_KEY);
+    if (!raw) return { ...DEFAULTS };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULTS };
+    return sanitizeState(parsed.data || parsed);
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem('archive:us-1099-tax:v001:' + STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: state }));
+  } catch {}
+}
+
+let state = loadSavedState();
+
+const moneyFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const pctFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtMoney = n => moneyFmt.format(Math.round(n));
+
+function syncInputsFromState() {
+  el('annualNet').value = String(state.annualNet);
+  el('paymentAmount').value = String(state.paymentAmount);
+  el('stateRate').value = String(state.stateRate);
+  el('priorTax').value = state.priorTax;
+  el('highAgi').checked = state.highAgi;
+  el('useQbi').checked = state.useQbi;
+  for (const btn of document.querySelectorAll('.seg-btn')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.status === state.filingStatus));
+  }
+  for (const btn of document.querySelectorAll('.preset-btn[data-net]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.net) === state.annualNet));
+  }
+  for (const btn of document.querySelectorAll('.preset-btn[data-state]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.state) === state.stateRate));
+  }
+}
+
+let latestPlan = null;
+
+function render() {
+  const plan = calculateTaxPlan(state);
+  latestPlan = plan;
+
+  el('setAsidePct').textContent = pctFmt.format(plan.effectiveSetAsidePct) + '%';
+  el('rateSubnote').textContent = plan.input.stateRate > 0
+    ? `Federal + 15.3% SE + ${plan.input.stateRate}% state`
+    : 'Federal income + 15.3% SE tax';
+
+  el('paymentSplitLabel').textContent = `From a ${fmtMoney(plan.input.paymentAmount)} payment`;
+  el('paymentTax').textContent = fmtMoney(plan.paymentTax);
+  el('paymentKeep').textContent = fmtMoney(plan.paymentKeep);
+
+  el('safeHarborQtr').innerHTML = `${fmtMoney(plan.safeHarborQuarterly)} <small>/ qtr</small>`;
+  el('nextDueSummary').textContent = `Next due: ${plan.nextDeadline.dueShort} (${plan.nextDeadline.id})`;
+
+  el('valSeBase').textContent = fmtMoney(plan.seBase);
+  el('valSsTax').textContent = fmtMoney(plan.ssTax);
+  el('valMedTax').textContent = fmtMoney(plan.medicareTax + plan.addlMedicareTax);
+  el('valSeDeduct').textContent = '−' + fmtMoney(plan.deductibleSeTax);
+  el('labelStdDed').textContent = `2026 Standard deduction (${FILING_CONFIG[plan.input.filingStatus].label})`;
+  el('valStdDed').textContent = '−' + fmtMoney(plan.standardDeduction);
+  el('rowQbi').hidden = !plan.input.useQbi;
+  el('valQbiDed').textContent = '−' + fmtMoney(plan.qbiDeduction);
+  el('valFedTax').textContent = fmtMoney(plan.federalIncomeTax);
+  el('labelStateTax').textContent = `Est. state tax (${plan.input.stateRate}%)`;
+  el('valStateTax').textContent = fmtMoney(plan.stateTax);
+  el('valTotalTax').textContent = fmtMoney(plan.totalTax);
+
+  el('valCurrent90').textContent = `${fmtMoney(plan.current90Annual)} / yr`;
+  el('labelPriorHarbor').textContent = `Prior-year Safe Harbor (${plan.input.highAgi ? '110%' : '100%'})`;
+  el('valPriorHarbor').textContent = plan.priorSafeHarborAnnual !== null
+    ? `${fmtMoney(plan.priorSafeHarborAnnual)} / yr`
+    : 'Not entered';
+
+  if (plan.belowThreshold && plan.totalTax > 0) {
+    el('harborVerdict').textContent = `Est. tax under $1,000 (${fmtMoney(plan.totalTax)}): IRS generally waives quarterly payments.`;
+  } else if (plan.totalTax === 0) {
+    el('harborVerdict').textContent = 'No estimated federal or SE tax due at $0 profit.';
+  } else if (plan.safeHarborSource === 'prior100' || plan.safeHarborSource === 'prior110') {
+    const pctLabel = plan.safeHarborSource === 'prior110' ? '110%' : '100%';
+    el('harborVerdict').textContent = `Safe Harbor target: ${fmtMoney(plan.safeHarborQuarterly)}/qtr (${pctLabel} prior-year rule — ${pctFmt.format(plan.safeHarborPct)}% of income). Full liability is ${fmtMoney(plan.fullQuarterly)}/qtr.`;
+  } else {
+    el('harborVerdict').textContent = `Safe Harbor target: ${fmtMoney(plan.safeHarborQuarterly)}/qtr (90% current-year rule). Full liability is ${fmtMoney(plan.fullQuarterly)}/qtr.`;
+  }
+
+  for (const item of plan.schedule) {
+    const row = document.querySelector(`.schedule-item[data-q="${item.id}"]`);
+    const amt = document.querySelector(`[data-q-amt="${item.id}"]`);
+    const badge = document.querySelector(`[data-q-badge="${item.id}"]`);
+    if (amt) amt.textContent = fmtMoney(item.safeHarborAmount);
+    if (badge) badge.hidden = !item.isNext;
+    if (row) {
+      row.classList.toggle('is-next', item.isNext);
+      row.classList.toggle('is-past', item.isPast);
+    }
+  }
+}
+
+function updateAndPersist(nextPartial) {
+  state = sanitizeState({ ...state, ...nextPartial });
+  syncInputsFromState();
+  saveState(state);
+  render();
+}
+
+el('annualNet').addEventListener('input', e => {
+  const val = e.target.value === '' ? 0 : Number(e.target.value);
+  state = sanitizeState({ ...state, annualNet: val });
+  for (const btn of document.querySelectorAll('.preset-btn[data-net]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.net) === state.annualNet));
+  }
+  saveState(state);
+  render();
+});
+
+el('paymentAmount').addEventListener('input', e => {
+  const val = e.target.value === '' ? 0 : Number(e.target.value);
+  state = sanitizeState({ ...state, paymentAmount: val });
+  saveState(state);
+  render();
+});
+
+el('stateRate').addEventListener('input', e => {
+  const val = e.target.value === '' ? 0 : Number(e.target.value);
+  state = sanitizeState({ ...state, stateRate: val });
+  for (const btn of document.querySelectorAll('.preset-btn[data-state]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.state) === state.stateRate));
+  }
+  saveState(state);
+  render();
+});
+
+el('priorTax').addEventListener('input', e => {
+  state = sanitizeState({ ...state, priorTax: e.target.value });
+  saveState(state);
+  render();
+});
+
+el('highAgi').addEventListener('change', e => updateAndPersist({ highAgi: e.target.checked }));
+el('useQbi').addEventListener('change', e => updateAndPersist({ useQbi: e.target.checked }));
+
+for (const btn of document.querySelectorAll('.seg-btn')) {
+  btn.addEventListener('click', () => updateAndPersist({ filingStatus: btn.dataset.status }));
+}
+for (const btn of document.querySelectorAll('.preset-btn[data-net]')) {
+  btn.addEventListener('click', () => updateAndPersist({ annualNet: Number(btn.dataset.net) }));
+}
+for (const btn of document.querySelectorAll('.preset-btn[data-state]')) {
+  btn.addEventListener('click', () => updateAndPersist({ stateRate: Number(btn.dataset.state) }));
+}
+
+el('reset').addEventListener('click', () => {
+  const prev = { ...state };
+  updateAndPersist({ ...DEFAULTS });
+  if (location.protocol !== 'file:' && location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  showToast('Reset to default example', {
+    durationMs: 4200,
+    onUndo: () => updateAndPersist(prev)
+  });
+});
+
+async function copyTextWithFeedback(text, successMsg) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (ok) {
+      showToast(successMsg);
+      return true;
+    }
+  } catch {}
+  showToast('Copy unavailable — select text on screen');
+  return false;
+}
+
+el('copySummary').addEventListener('click', async () => {
+  const plan = latestPlan || calculateTaxPlan(state);
+  const lines = [
+    `US 1099 Tax Split (${FILING_CONFIG[plan.input.filingStatus].label}, IRS 2026)`,
+    `• Set aside: ${pctFmt.format(plan.effectiveSetAsidePct)}% per payment`,
+    `• On ${fmtMoney(plan.input.paymentAmount)} check → Reserve ${fmtMoney(plan.paymentTax)} | Keep ${fmtMoney(plan.paymentKeep)}`,
+    `• Annual est. tax: ${fmtMoney(plan.totalTax)} (SE ${fmtMoney(plan.seTax)} + Fed ${fmtMoney(plan.federalIncomeTax)} + State ${fmtMoney(plan.stateTax)})`,
+    `• Safe Harbor target: ${fmtMoney(plan.safeHarborQuarterly)}/qtr · Next due ${plan.nextDeadline.dueShort} (${plan.nextDeadline.id})`,
+    `Estimate only — not formal tax advice.`
+  ];
+  const summary = lines.join('\n');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ title: '1099 Tax Splitter Summary', text: summary });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyTextWithFeedback(summary, 'Tax plan copied');
+});
+
+el('shareLink').addEventListener('click', async () => {
+  const params = new URLSearchParams({
+    net: String(state.annualNet),
+    pay: String(state.paymentAmount),
+    status: state.filingStatus,
+    state: String(state.stateRate),
+    highAgi: state.highAgi ? '1' : '0',
+    qbi: state.useQbi ? '1' : '0'
+  });
+  if (state.priorTax !== '') params.set('prior', state.priorTax);
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/us-1099-tax/'
+    : location.origin + location.pathname;
+  const shareUrl = `${base}#${params.toString()}`;
+  await copyTextWithFeedback(shareUrl, 'Settings link copied');
+});
+
+function hasPendingWork() {
+  return document.activeElement?.tagName === 'INPUT';
+}
+
+syncInputsFromState();
+render();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'us-1099-tax-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
