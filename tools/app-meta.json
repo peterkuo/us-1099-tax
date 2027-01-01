@@ -1,0 +1,72 @@
+{
+  "slug": "us-1099-tax",
+  "region": "US",
+  "modelFamily": "M01",
+  "defaultLang": "en",
+  "themeColor": "#1d4ed8",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "US 1099 Tax Splitter",
+  "displayNameZh": "美國 1099 季度稅試算",
+  "shortName": "US 1099 Tax 2026",
+  "descriptionEn": "Calculate 2026 US IRS 1099-NEC self-employment tax (92.35% base, 12.4% Social Security capped at $184,500 coordinated with W-2 wages, 2.9% Medicare + 0.9% Additional Medicare), 50% SE deduction, 2026 federal income tax, 20% QBI, and quarterly 1040-ES payments offline.",
+  "langs": ["en", "es", "zh-TW"],
+  "presets": {
+    "solo100k": {
+      "netScheduleCProfitUsd": "100000.00",
+      "w2WagesUsd": "0.00",
+      "filingStatus": "single",
+      "useQbi": "yes",
+      "stateRatePct": "0.00",
+      "paymentAmountUsd": "2500.00"
+    },
+    "w2CapCoord": {
+      "netScheduleCProfitUsd": "50000.00",
+      "w2WagesUsd": "184500.00",
+      "filingStatus": "single",
+      "useQbi": "yes",
+      "stateRatePct": "0.00",
+      "paymentAmountUsd": "2500.00"
+    },
+    "high200k": {
+      "netScheduleCProfitUsd": "200000.00",
+      "w2WagesUsd": "0.00",
+      "filingStatus": "single",
+      "useQbi": "yes",
+      "stateRatePct": "5.00",
+      "paymentAmountUsd": "5000.00"
+    },
+    "mfj120k": {
+      "netScheduleCProfitUsd": "120000.00",
+      "w2WagesUsd": "80000.00",
+      "filingStatus": "mfj",
+      "useQbi": "yes",
+      "stateRatePct": "4.00",
+      "paymentAmountUsd": "3000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "US 1099 Tax Splitter",
+    "zh-TW": "美國 1099 季度稅試算",
+    "zh-CN": "美国 1099 季度税计算",
+    "ja": "米国 1099 四半期税計算",
+    "ko": "미국 1099 분기 세금 계산기",
+    "es": "Impuesto 1099 Trimestral (EE. UU.)",
+    "pt": "Imposto 1099 Trimestral (EUA)",
+    "fr": "Impôt 1099 Trimestriel (É.-U.)",
+    "de": "US-1099-Quartalssteuer",
+    "it": "Tasse 1099 Trimestrali (USA)",
+    "ru": "Налог 1099 США (квартальный)",
+    "tr": "ABD 1099 Üç Aylık Vergi",
+    "ar": "ضريبة 1099 الفصلية (أمريكا)",
+    "hi": "अमेरिकी 1099 तिमाही कर",
+    "bn": "মার্কিন 1099 ত্রৈমাসিক কর",
+    "id": "Pajak Kuartalan 1099 (AS)",
+    "vi": "Thuế Quý 1099 (Mỹ)",
+    "th": "คำนวณภาษี 1099 สหรัฐฯ"
+  },
+  "lawScopeZh": "美國 IRS 2026 1099-NEC 自僱稅（92.35% 課稅基數、$400 門檻、12.4% 社安稅 $184,500 上限與 W-2 薪資連動扣抵、2.9% Medicare + 0.9% 額外醫療稅、50% 稅前扣除）、2026 聯邦所得稅與 Sec. 199A 20% QBI 及季度預估稅（Form 1040-ES）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "美國 IRS 2026 1099 自僱稅、W-2 社安上限連動、聯邦所得稅與季度預估稅即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預留比例、季度預估稅、SE 自僱稅）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算 2026 美國 1099 自僱稅、W-2 社安上限扣抵與每筆收款預留金額",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 IRS Schedule SE 與 Form 1040-ES 明細並匯出 CSV 或列印 A4"
+}

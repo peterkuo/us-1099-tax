@@ -1,22 +1,29 @@
 {
-  "name": "1099 Tax Splitter",
-  "short_name": "1099 Tax",
-  "lang": "en",
-  "start_url": "./",
+  "name": "US 1099 Tax Splitter",
+  "short_name": "US 1099 Tax 2026",
+  "description": "Calculate 2026 US IRS 1099-NEC self-employment tax (92.35% base, 12.4% Social Security capped at $184,500 coordinated with W-2 wages, 2.9% Medicare + 0.9% Additional Medicare), 50% SE deduction, 2026 federal income tax, 20% QBI, and quarterly 1040-ES payments offline.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#1d4ed8",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

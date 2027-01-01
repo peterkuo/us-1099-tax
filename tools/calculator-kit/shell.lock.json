@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "us-1099-tax",
+  "defaultLang": "en",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "f495bd4df25522172ed81777c5003db3160a4f6802b40a12100456390a3ce4b5",
+    "site.js": "b456b6cef534341c35d4a8e0ae6181cd88916a6dff2422df98f238cb3be14b51",
+    "download.js": "0a92b12c51315f57cd8031e0738fea1a73c47032f1394dc2671c93185dc2532f",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

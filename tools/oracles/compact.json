@@ -1,0 +1,154 @@
+{
+  "appId": "us-1099-tax",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "netScheduleCProfitUsd": "100000.00",
+    "w2WagesUsd": "0.00",
+    "filingStatus": "single",
+    "useQbi": "yes",
+    "stateRatePct": "0.00",
+    "paymentAmountUsd": "2500.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "100,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "10000000000",
+      "extra": [
+        ["0", 0],
+        ["0.00", 0],
+        ["50000.00", 5000000],
+        ["184500.00", 18450000],
+        ["-1.00", null],
+        ["50000.123", null]
+      ],
+      "basis": "US-1099-USD: Strict non-negative USD parser (0.00..100000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "netProfitField": {
+        "field": "netScheduleCProfitUsd",
+        "outputId": "totalSeTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["50000.00", 706478],
+        "cases": [["", null], ["-1.00", null], ["100000000.01", null], ["100,000.00", null], ["50000.123", null]],
+        "basis": "Schedule C net profit in USD (0.00..100000000.00, ungrouped, <=2dp)"
+      },
+      "w2WagesField": {
+        "field": "w2WagesUsd",
+        "outputId": "ssTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["184500.00", 0],
+        "cases": [["", null], ["-1.00", null], ["100000000.01", null], ["184,500.00", null], ["184500.123", null]],
+        "basis": "Concurrent W-2 wages in USD (0.00..100000000.00, ungrouped, <=2dp)"
+      },
+      "filingStatusField": {
+        "field": "filingStatus",
+        "outputId": "stdDeductionUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["mfj", 3220000],
+        "cases": [["", null], ["mfs", null], ["married", null]],
+        "basis": "2026 IRS filing status enum (single / mfj / hoh)"
+      },
+      "useQbiField": {
+        "field": "useQbi",
+        "outputId": "qbiDeductionUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["no", 0],
+        "cases": [["", null], ["true", null], ["maybe", null]],
+        "basis": "Sec. 199A QBI toggle enum (yes / no)"
+      },
+      "stateRateField": {
+        "field": "stateRatePct",
+        "outputId": "stateTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["5.00", 500000],
+        "cases": [["", null], ["-0.01", null], ["20.01", null], ["5.123", null]],
+        "basis": "State income tax rate percentage (0.00..20.00, <=2dp)"
+      },
+      "paymentAmountField": {
+        "field": "paymentAmountUsd",
+        "outputId": "paymentSetAsideUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1000.00", 22360],
+        "cases": [["", null], ["-1.00", null], ["100000000.01", null], ["2,500.00", null], ["2500.123", null]],
+        "basis": "Single 1099 invoice payment amount in USD (0.00..100000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "seMin400Threshold": {
+        "field": "netScheduleCProfitUsd",
+        "outputId": "totalSeTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "before": ["433.12", 0],
+        "at": ["433.13", 6120],
+        "after": ["433.14", 6120],
+        "basis": "IRC Sec. 1402(b)(2) $400 net earnings threshold: 433.12*0.9235=399.99 (<400 -> $0); 433.13*0.9235=400.00 (>=400 -> $61.20)"
+      },
+      "w2SsCapExhaustion": {
+        "field": "w2WagesUsd",
+        "outputId": "ssTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "before": ["184499.00", 12],
+        "at": ["184500.00", 0],
+        "after": ["184501.00", 0],
+        "basis": "2026 SSA OASDI wage base $184,500 coordinated with W-2 wages: at $184,499 W-2 ($1 room -> $0.12 SS tax); at/above $184,500 W-2 ($0 SS tax)"
+      },
+      "addlMedicareSingle200k": {
+        "field": "w2WagesUsd",
+        "outputId": "addlMedicareTaxUsd",
+        "evaluationDate": "2026-06-01",
+        "before": ["107650.00", 0],
+        "at": ["107651.00", 1],
+        "after": ["110000.00", 2115],
+        "basis": "Form 8959 0.9% Additional Medicare Single $200,000 threshold with $100k net ($92,350 SE base): W-2 $107,650 -> combined $200,000 ($0); W-2 $107,651 -> $1 excess ($0.01)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: $100k net, $0 W-2, Single, QBI yes", {}, {"seBaseUsd": 9235000, "ssRoomUsd": 18450000, "ssTaxUsd": 1145140, "medicareTaxUsd": 267815, "totalSeTaxUsd": 1412955, "halfSeDeductionUsd": 706478, "addlMedicareTaxUsd": 0, "stdDeductionUsd": 1610000, "qbiDeductionUsd": 1536704, "federalIncomeTaxUsd": 823500, "stateTaxUsd": 0, "totalEstimatedTaxUsd": 2236455, "quarterlyFullUsd": 559114, "safeHarbor90QuarterlyUsd": 503203, "setAsideBps": 2236, "paymentSetAsideUsd": 55900, "paymentKeepUsd": 194100, "ssCapExhausted": false, "belowSeThreshold": false}, "SE base 92,350; SS 11,451.40 + Med 2,678.15 = 14,129.55; 50% ded 7,064.78; fed 8,235.00; total 22,364.55"],
+    ["O02", "LAW-SPEC Case 2: $200k net, $0 W-2 (SE base $184,700 > $184,500 cap)", {"netScheduleCProfitUsd": "200000.00"}, {"seBaseUsd": 18470000, "ssTaxableUsd": 18450000, "ssTaxUsd": 2287800, "medicareTaxUsd": 535630, "totalSeTaxUsd": 2823430, "halfSeDeductionUsd": 1411715, "addlMedicareTaxUsd": 0, "qbiDeductionUsd": 3395657, "federalIncomeTaxUsd": 2519631, "totalEstimatedTaxUsd": 5343061}, "SE base 184,700 capped at 184,500 for SS (22,878.00) + Med 5,356.30 = 28,234.30; fed 25,196.31"],
+    ["O03", "LAW-SPEC Case 3: $50k net, $0 W-2, Single, QBI yes", {"netScheduleCProfitUsd": "50000.00"}, {"seBaseUsd": 4617500, "ssTaxUsd": 572570, "medicareTaxUsd": 133908, "totalSeTaxUsd": 706478, "halfSeDeductionUsd": 353239, "addlMedicareTaxUsd": 0, "qbiDeductionUsd": 607352, "federalIncomeTaxUsd": 266729, "totalEstimatedTaxUsd": 973207}, "SE base 46,175; SS 5,725.70 + Med 1,339.08 = 7,064.78; 50% ded 3,532.39; fed 2,667.29"],
+    ["O04", "LAW-SPEC Case 4: $50k net + $184,500 W-2 (SS cap exhausted)", {"netScheduleCProfitUsd": "50000.00", "w2WagesUsd": "184500.00"}, {"seBaseUsd": 4617500, "ssRoomUsd": 0, "ssTaxableUsd": 0, "ssTaxUsd": 0, "medicareTaxUsd": 133908, "totalSeTaxUsd": 133908, "halfSeDeductionUsd": 66954, "addlMedicareTaxUsd": 27608, "totalSeAndAddlMedUsd": 161516, "qbiDeductionUsd": 986609, "federalIncomeTaxUsd": 995860, "ssCapExhausted": true}, "W-2 exhausts $184,500 SS cap -> SS $0, Med $1,339.08, Addl Med 0.9% on $30,675 = $276.08, inc Fed $9,958.60"],
+    ["O05", "LAW-SPEC Case 5: $300 net (< $400 SE threshold)", {"netScheduleCProfitUsd": "300.00"}, {"seBaseUsd": 27705, "ssTaxUsd": 0, "medicareTaxUsd": 0, "totalSeTaxUsd": 0, "halfSeDeductionUsd": 0, "addlMedicareTaxUsd": 0, "federalIncomeTaxUsd": 0, "totalEstimatedTaxUsd": 0, "belowSeThreshold": true}, "SE base 277.05 < 400 -> $0 SE tax, $0 fed tax"],
+    ["O06", "SE $400 cliff just below: $433.12 net -> SE base $399.99", {"netScheduleCProfitUsd": "433.12"}, {"seBaseUsd": 39999, "totalSeTaxUsd": 0, "belowSeThreshold": true}, "433.12 * 0.9235 = 399.99 < 400.00 -> SE tax $0"],
+    ["O07", "SE $400 cliff exact: $433.13 net -> SE base $400.00", {"netScheduleCProfitUsd": "433.13"}, {"seBaseUsd": 40000, "ssTaxUsd": 4960, "medicareTaxUsd": 1160, "totalSeTaxUsd": 6120, "halfSeDeductionUsd": 3060, "belowSeThreshold": false}, "433.13 * 0.9235 = 400.00 -> SS 49.60 + Med 11.60 = 61.20"],
+    ["O08", "Zero net profit ($0) with $0 W-2", {"netScheduleCProfitUsd": "0.00"}, {"seBaseUsd": 0, "totalSeTaxUsd": 0, "federalIncomeTaxUsd": 0, "totalEstimatedTaxUsd": 0, "setAsideBps": 0, "paymentSetAsideUsd": 0, "paymentKeepUsd": 250000, "belowSeThreshold": true}, "Zero profit yields zero tax and 0% set-aside"],
+    ["O09", "Zero net profit ($0) with $100,000 W-2", {"netScheduleCProfitUsd": "0.00", "w2WagesUsd": "100000.00"}, {"seBaseUsd": 0, "ssRoomUsd": 8450000, "totalSeTaxUsd": 0, "federalIncomeTaxUsd": 0, "totalEstimatedTaxUsd": 0}, "Zero 1099 profit adds zero incremental federal or SE tax"],
+    ["O10", "Partial W-2 SS-cap coordination: $100k net + $150k W-2", {"netScheduleCProfitUsd": "100000.00", "w2WagesUsd": "150000.00"}, {"seBaseUsd": 9235000, "ssRoomUsd": 3450000, "ssTaxableUsd": 3450000, "ssTaxUsd": 427800, "medicareTaxUsd": 267815, "totalSeTaxUsd": 695615, "halfSeDeductionUsd": 347808, "addlMedicareTaxUsd": 38115, "ssCapExhausted": false}, "SS room 34,500 -> SS 4,278.00 + Med 2,678.15 = 6,956.15; Addl Med 0.9% on (92,350-50,000)=42,350 -> 381.15"],
+    ["O11", "W-2 exceeds SS cap ($250k W-2 + $50k net, Single)", {"netScheduleCProfitUsd": "50000.00", "w2WagesUsd": "250000.00"}, {"ssRoomUsd": 0, "ssTaxUsd": 0, "medicareTaxUsd": 133908, "totalSeTaxUsd": 133908, "addlMedicareTaxUsd": 41558, "ssCapExhausted": true}, "W-2 > 184.5k -> SS $0; W-2 > 200k -> full 46,175 SE base gets 0.9% Addl Med = 415.58"],
+    ["O12", "W-2 $100k + $50k net (still within $184.5k SS cap)", {"netScheduleCProfitUsd": "50000.00", "w2WagesUsd": "100000.00"}, {"ssRoomUsd": 8450000, "ssTaxableUsd": 4617500, "ssTaxUsd": 572570, "medicareTaxUsd": 133908, "totalSeTaxUsd": 706478, "addlMedicareTaxUsd": 0}, "SS room 84,500 > SE base 46,175 -> full SS 5,725.70; combined 146,175 < 200k -> $0 Addl Med"],
+    ["O13", "Exact SS wage base via 1099 alone ($199,783.43 net -> SE base $184,500.00)", {"netScheduleCProfitUsd": "199783.43"}, {"seBaseUsd": 18450000, "ssTaxableUsd": 18450000, "ssTaxUsd": 2287800, "medicareTaxUsd": 535050, "totalSeTaxUsd": 2822850}, "SE base exact $184,500.00 -> max SS $22,878.00 + Med $5,350.50"],
+    ["O14", "High 1099 Single triggers Additional Medicare ($250k net, $0 W-2)", {"netScheduleCProfitUsd": "250000.00"}, {"seBaseUsd": 23087500, "ssTaxUsd": 2287800, "medicareTaxUsd": 669538, "totalSeTaxUsd": 2957338, "halfSeDeductionUsd": 1478669, "addlMedicareTaxUsd": 27788}, "SE base 230,875 > 200k -> Addl Med 0.9% on 30,875 = 277.88; half SE ded excludes Addl Med"],
+    ["O15", "High 1099 MFJ avoids Additional Medicare at $250k net ($230,875 < $250k)", {"netScheduleCProfitUsd": "250000.00", "filingStatus": "mfj"}, {"seBaseUsd": 23087500, "ssTaxUsd": 2287800, "medicareTaxUsd": 669538, "totalSeTaxUsd": 2957338, "addlMedicareTaxUsd": 0, "stdDeductionUsd": 3220000}, "MFJ Addl Med threshold is $250,000 so SE base $230,875 pays $0 Addl Med"],
+    ["O16", "High 1099 MFJ triggers Additional Medicare ($300k net -> SE base $277,050)", {"netScheduleCProfitUsd": "300000.00", "filingStatus": "mfj"}, {"seBaseUsd": 27705000, "ssTaxUsd": 2287800, "medicareTaxUsd": 803445, "totalSeTaxUsd": 3091245, "addlMedicareTaxUsd": 24345}, "MFJ Addl Med 0.9% on (277,050 - 250,000) = 27,050 -> 243.45"],
+    ["O17", "HoH filing status at $100k net, $0 W-2, QBI yes", {"filingStatus": "hoh"}, {"stdDeductionUsd": 2415000, "totalSeTaxUsd": 1412955, "halfSeDeductionUsd": 706478, "qbiDeductionUsd": 1375704, "federalIncomeTaxUsd": 624938, "totalEstimatedTaxUsd": 2037893}, "HoH stdDed 24,150; taxableBeforeQbi 68,785.22; QBI 13,757.04; taxable 55,028.18; fed 1,770 + 37,328.18*0.12 = 6,249.38"],
+    ["O18", "MFJ filing status at $100k net, $0 W-2, QBI yes", {"filingStatus": "mfj"}, {"stdDeductionUsd": 3220000, "totalSeTaxUsd": 1412955, "halfSeDeductionUsd": 706478, "qbiDeductionUsd": 1214704, "federalIncomeTaxUsd": 533458, "totalEstimatedTaxUsd": 1946413}, "MFJ stdDed 32,200; taxableBeforeQbi 60,735.22; QBI 12,147.04; taxable 48,588.18; fed 2,480 + 23,788.18*0.12 = 5,334.58"],
+    ["O19", "Single $100k net with QBI disabled (useQbi=no)", {"useQbi": "no"}, {"totalSeTaxUsd": 1412955, "qbiDeductionUsd": 0, "federalIncomeTaxUsd": 1161575, "totalEstimatedTaxUsd": 2574530}, "Taxable 76,835.22; fed = 5,800 + (76,835.22 - 50,400)*0.22 = 11,615.75"],
+    ["O20", "Single $50k net with QBI disabled (useQbi=no)", {"netScheduleCProfitUsd": "50000.00", "useQbi": "no"}, {"totalSeTaxUsd": 706478, "qbiDeductionUsd": 0, "federalIncomeTaxUsd": 339611, "totalEstimatedTaxUsd": 1046089}, "Taxable 30,367.61; fed = 1,240 + (30,367.61 - 12,400)*0.12 = 3,396.11"],
+    ["O21", "Single $100k net with 5.00% state tax", {"stateRatePct": "5.00"}, {"totalSeTaxUsd": 1412955, "federalIncomeTaxUsd": 823500, "stateTaxUsd": 500000, "totalEstimatedTaxUsd": 2736455, "setAsideBps": 2736}, "5% state tax on $100k = $5,000.00; total = $27,364.55"],
+    ["O22", "Single $100k net with 9.30% CA-style state tax", {"stateRatePct": "9.30"}, {"stateTaxUsd": 930000, "totalEstimatedTaxUsd": 3166455, "setAsideBps": 3166}, "9.30% state tax on $100k = $9,300.00; total = $31,664.55"],
+    ["O23", "Single $100k net with max 20.00% state tax", {"stateRatePct": "20.00"}, {"stateTaxUsd": 2000000, "totalEstimatedTaxUsd": 4236455, "setAsideBps": 4236}, "20% state tax on $100k = $20,000.00; total = $42,364.55"],
+    ["O24", "Small 1099 profit below standard deduction ($10k net, Single)", {"netScheduleCProfitUsd": "10000.00"}, {"seBaseUsd": 923500, "ssTaxUsd": 114514, "medicareTaxUsd": 26782, "totalSeTaxUsd": 141296, "halfSeDeductionUsd": 70648, "qbiDeductionUsd": 0, "federalIncomeTaxUsd": 0, "totalEstimatedTaxUsd": 141296}, "AGI 9,293.52 < stdDed 16,100 -> $0 federal income tax; only SE tax $1,412.96"],
+    ["O25", "Exact 10% federal bracket ceiling check ($20k net, Single, QBI no)", {"netScheduleCProfitUsd": "20000.00", "useQbi": "no"}, {"seBaseUsd": 1847000, "ssTaxUsd": 229028, "medicareTaxUsd": 53563, "totalSeTaxUsd": 282591, "halfSeDeductionUsd": 141296, "federalIncomeTaxUsd": 24870, "totalEstimatedTaxUsd": 307461}, "AGI 18,587.04 - 16,100 = 2,487.04 * 10% = 248.70"],
+    ["O26", "Payment split on $10,000 invoice at default $100k Single", {"paymentAmountUsd": "10000.00"}, {"setAsideBps": 2236, "paymentSetAsideUsd": 223600, "paymentKeepUsd": 776400}, "22.36% of $10,000 = $2,236.00 set aside, $7,764.00 keep"],
+    ["O27", "Payment split on $0 invoice", {"paymentAmountUsd": "0.00"}, {"paymentSetAsideUsd": 0, "paymentKeepUsd": 0}, "$0 invoice yields $0 set aside and $0 keep"],
+    ["O28", "MFJ $120k net + $80k W-2 + 4% state (preset mfj120k)", {"netScheduleCProfitUsd": "120000.00", "w2WagesUsd": "80000.00", "filingStatus": "mfj", "stateRatePct": "4.00", "paymentAmountUsd": "3000.00"}, {"seBaseUsd": 11082000, "ssRoomUsd": 10450000, "ssTaxableUsd": 10450000, "ssTaxUsd": 1295800, "medicareTaxUsd": 321378, "totalSeTaxUsd": 1617178, "halfSeDeductionUsd": 808589, "addlMedicareTaxUsd": 0, "stateTaxUsd": 480000}, "SS room 104,500 < SE base 110,820 -> SS capped at 104,500*12.4% = 12,958.00; Med 3,213.78; state 4,800.00"],
+    ["O29", "W-2 $184,499 + $100k net (exact $1 SS room remaining)", {"w2WagesUsd": "184499.00"}, {"ssRoomUsd": 100, "ssTaxableUsd": 100, "ssTaxUsd": 12, "medicareTaxUsd": 267815, "totalSeTaxUsd": 267827, "ssCapExhausted": false}, "$1.00 SS room * 12.4% = $0.12 SS tax"],
+    ["O30", "HoH $220k net + $0 W-2 (triggers Additional Medicare at $200k)", {"netScheduleCProfitUsd": "220000.00", "filingStatus": "hoh"}, {"seBaseUsd": 20317000, "ssTaxUsd": 2287800, "medicareTaxUsd": 589193, "totalSeTaxUsd": 2876993, "addlMedicareTaxUsd": 2853}, "HoH threshold $200k -> excess $3,170 * 0.9% = $28.53 Addl Med"],
+    ["O31", "Top 37% bracket high earner ($1,000,000 net, Single, QBI no)", {"netScheduleCProfitUsd": "1000000.00", "useQbi": "no"}, {"seBaseUsd": 92350000, "ssTaxUsd": 2287800, "medicareTaxUsd": 2678150, "totalSeTaxUsd": 4965950, "halfSeDeductionUsd": 2482975, "addlMedicareTaxUsd": 651150}, "SS capped at 22,878; Med 26,781.50; Addl Med 0.9% on 723,500 = 6,511.50"],
+    ["O32", "MFJ $50k net + $220k W-2 (W-2 exceeds SS cap, below MFJ Addl Med $250k)", {"netScheduleCProfitUsd": "50000.00", "w2WagesUsd": "220000.00", "filingStatus": "mfj"}, {"ssRoomUsd": 0, "ssTaxUsd": 0, "medicareTaxUsd": 133908, "totalSeTaxUsd": 133908, "addlMedicareTaxUsd": 14558, "ssCapExhausted": true}, "MFJ Addl Med room = 250k - 220k = 30k; excess SE base = 46,175 - 30,000 = 16,175 * 0.9% = 145.58"],
+    ["O33", "Boundary evaluation date 2026-01-01 (start of active window)", {}, {"totalSeTaxUsd": 1412955, "halfSeDeductionUsd": 706478}, "Active law window start 2026-01-01 matches 2026 rules", "2026-01-01"],
+    ["O34", "Boundary evaluation date 2026-12-31 (end of active window)", {}, {"totalSeTaxUsd": 1412955, "halfSeDeductionUsd": 706478}, "Active law window end 2026-12-31 matches 2026 rules", "2026-12-31"]
+  ]
+}

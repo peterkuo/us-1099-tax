@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "US-1099-USD: Strict non-negative USD parser (0.00..100000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "netProfitField": {
+      "kind": "field",
+      "basis": "Schedule C net profit in USD (0.00..100000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "w2WagesField": {
+      "kind": "field",
+      "basis": "Concurrent W-2 wages in USD (0.00..100000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "filingStatusField": {
+      "kind": "field",
+      "basis": "2026 IRS filing status enum (single / mfj / hoh)",
+      "regional": true
+    },
+    "useQbiField": {
+      "kind": "field",
+      "basis": "Sec. 199A QBI toggle enum (yes / no)",
+      "regional": true
+    },
+    "stateRateField": {
+      "kind": "field",
+      "basis": "State income tax rate percentage (0.00..20.00, <=2dp)",
+      "regional": true
+    },
+    "paymentAmountField": {
+      "kind": "field",
+      "basis": "Single 1099 invoice payment amount in USD (0.00..100000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "seMin400Threshold": {
+      "kind": "boundary",
+      "basis": "IRC Sec. 1402(b)(2) $400 net earnings threshold: 433.12*0.9235=399.99 (<400 -> $0); 433.13*0.9235=400.00 (>=400 -> $61.20)",
+      "regional": true
+    },
+    "w2SsCapExhaustion": {
+      "kind": "boundary",
+      "basis": "2026 SSA OASDI wage base $184,500 coordinated with W-2 wages: at $184,499 W-2 ($1 room -> $0.12 SS tax); at/above $184,500 W-2 ($0 SS tax)",
+      "regional": true
+    },
+    "addlMedicareSingle200k": {
+      "kind": "boundary",
+      "basis": "Form 8959 0.9% Additional Medicare Single $200,000 threshold with $100k net ($92,350 SE base): W-2 $107,650 -> combined $200,000 ($0); W-2 $107,651 -> $1 excess ($0.01)",
+      "regional": true
+    }
+  }
+}
